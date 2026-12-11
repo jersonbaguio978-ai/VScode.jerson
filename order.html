@@ -40,11 +40,11 @@
   </head>
   <body class="min-h-screen bg-[#f7f5ef] font-sans text-[#252820] antialiased">
     <header class="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-      <a href="index.html" class="inline-flex items-center gap-3 font-display text-base font-bold sm:text-xl" aria-label="Graham Bar and Musubi Bites menu">
+      <a href="grahambar%20%20%26%20musubi.html" class="inline-flex items-center gap-3 font-display text-base font-bold sm:text-xl" aria-label="Graham Bar and Musubi Bites menu">
         <img src="assets/musubi-bites-logo.jpg" alt="" class="h-11 w-11 rounded-full object-cover">
         <span>Graham Bar <span class="text-[#59633c]">and</span> Musubi Bites</span>
       </a>
-      <a href="index.html" class="rounded-full border border-[#252820]/15 px-4 py-2 text-sm font-semibold transition hover:border-[#59633c] hover:text-[#59633c]">
+      <a href="grahambar%20%20%26%20musubi.html" class="rounded-full border border-[#252820]/15 px-4 py-2 text-sm font-semibold transition hover:border-[#59633c] hover:text-[#59633c]">
         Back to menu
       </a>
     </header>
@@ -115,14 +115,44 @@
               </label>
             </div>
 
+            <section id="payment-instructions" class="mt-5 rounded-2xl bg-[#f7f5ef] p-4" aria-live="polite">
+              <h2 class="font-semibold">Payment details</h2>
+              <p id="payment-details-text" class="mt-1 text-sm leading-6 text-[#252820]/70">Choose a payment method to see its instructions. Only pay after verifying the recipient details.</p>
+              <div id="payment-qr-container" class="mt-4 hidden">
+                <p class="mb-3 text-sm font-semibold">InstaPay QR</p>
+                <a href="assets/instapay-qr.jpg" target="_blank" rel="noopener noreferrer" aria-label="Open the InstaPay payment QR at full size">
+                  <img src="assets/instapay-qr.jpg" alt="InstaPay payment QR code supplied by the shop" class="mx-auto w-full max-w-xs rounded-xl border border-[#252820]/10 bg-white p-2">
+                </a>
+                <p class="mt-3 text-xs leading-5 text-[#252820]/60">Scan only if your payment app supports this InstaPay QR. Before paying, confirm that the recipient name and amount shown in your app are correct.</p>
+              </div>
+              <a id="payment-help-link" class="mt-3 hidden text-sm font-bold text-[#59633c] underline underline-offset-4" target="_blank" rel="noopener noreferrer">
+                Ask the owner for official payment details on WhatsApp
+              </a>
+            </section>
+
+            <div class="mt-5">
+              <label for="payment-receipt" class="block text-sm font-semibold">Payment receipt <span class="font-normal text-[#252820]/60">(image or PDF, up to 5 MB)</span></label>
+              <input id="payment-receipt" name="payment-receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="mt-2 block w-full rounded-xl border border-[#252820]/20 bg-white px-3 py-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#eef2e8] file:px-3 file:py-2 file:font-semibold file:text-[#344027]">
+              <p id="receipt-help" class="mt-2 text-xs leading-5 text-[#252820]/55">After paying by GCash or Maya, upload your receipt. It stays on this device; attach it manually in WhatsApp before sending your order.</p>
+              <div id="receipt-preview" class="mt-3 hidden items-center gap-3 rounded-xl border border-[#252820]/10 p-3">
+                <img id="receipt-preview-image" class="hidden h-16 w-16 rounded-lg object-cover" alt="Preview of uploaded payment receipt">
+                <p id="receipt-preview-name" class="break-all text-sm text-[#252820]/70"></p>
+              </div>
+            </div>
+
             <div class="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#252820]/10 pt-5">
               <p class="text-lg font-bold">Estimated total <span id="order-total" class="ml-2 text-[#59633c]">₱0</span></p>
               <button type="submit" class="min-h-12 rounded-full bg-[#59633c] px-7 py-3 font-bold text-white transition hover:bg-[#414a2c] focus:outline-none focus:ring-4 focus:ring-[#59633c]/25">
-                Review order
+                Prepare WhatsApp order
               </button>
             </div>
             <p id="order-status" class="mt-4 hidden rounded-xl bg-[#eef2e8] p-4 text-sm leading-6 text-[#344027]" role="status" aria-live="polite"></p>
-            <p class="mt-4 text-xs leading-5 text-[#252820]/55">This page prepares an order summary only. No order is sent and no payment is processed yet.</p>
+            <div id="send-order-action" class="mt-4 hidden">
+              <a id="send-order-link" class="flex min-h-12 items-center justify-center rounded-full border border-[#59633c] px-6 py-3 text-center font-bold text-[#59633c] transition hover:bg-[#eef2e8] focus:outline-none focus:ring-4 focus:ring-[#59633c]/25" target="_blank" rel="noopener noreferrer">
+                Open WhatsApp to send order
+              </a>
+            </div>
+            <p class="mt-4 text-xs leading-5 text-[#252820]/55">WhatsApp opens with your order details. Tap Send there to notify the owner. For GCash or Maya, attach your transfer receipt in the chat; payment is verified manually. This website does not process payments.</p>
           </form>
         </div>
       </section>
@@ -137,6 +167,20 @@
       const quantities = [...document.querySelectorAll(".quantity")];
       const totalDisplay = document.querySelector("#order-total");
       const orderStatus = document.querySelector("#order-status");
+      const sendOrderLink = document.querySelector("#send-order-link");
+      const sendOrderAction = document.querySelector("#send-order-action");
+      const paymentMethod = orderForm.elements.namedItem("payment-method");
+      const paymentDetailsText = document.querySelector("#payment-details-text");
+      const paymentQrContainer = document.querySelector("#payment-qr-container");
+      const paymentHelpLink = document.querySelector("#payment-help-link");
+      const receiptInput = document.querySelector("#payment-receipt");
+      const receiptPreview = document.querySelector("#receipt-preview");
+      const receiptPreviewImage = document.querySelector("#receipt-preview-image");
+      const receiptPreviewName = document.querySelector("#receipt-preview-name");
+      const ownerWhatsApp = "639641955623";
+      const maxReceiptSize = 5 * 1024 * 1024;
+      const allowedReceiptTypes = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
+      let receiptPreviewUrl = "";
 
       function getOrder() {
         return quantities
@@ -153,7 +197,67 @@
         totalDisplay.textContent = `₱${total}`;
       }
 
+      function updatePaymentDetails() {
+        const method = paymentMethod.value;
+        const paymentMessages = {
+          "Cash on pickup": "Pay cash when you pick up your order.",
+          GCash: "Use the InstaPay QR below if GCash supports it. Confirm the recipient name and amount in your app before sending.",
+          Maya: "Use the InstaPay QR below if Maya supports it. Confirm the recipient name and amount in your app before sending."
+        };
+        paymentDetailsText.textContent = paymentMessages[method] || "Choose a payment method to see its instructions. Only pay after verifying the recipient details.";
+        paymentQrContainer.classList.toggle("hidden", method === "" || method === "Cash on pickup");
+        paymentHelpLink.classList.toggle("hidden", method === "" || method === "Cash on pickup");
+        paymentHelpLink.href = `https://wa.me/${ownerWhatsApp}?text=${encodeURIComponent(`Hi, please send me the official ${method} payment details for my order.`)}`;
+      }
+
+      function updateReceiptPreview() {
+        const file = receiptInput.files[0];
+        if (receiptPreviewUrl) {
+          URL.revokeObjectURL(receiptPreviewUrl);
+          receiptPreviewUrl = "";
+        }
+
+        receiptInput.setCustomValidity("");
+        receiptPreview.classList.add("hidden");
+        receiptPreviewImage.classList.add("hidden");
+        receiptPreviewImage.removeAttribute("src");
+        receiptPreviewName.textContent = "";
+        if (!file) return;
+
+        if (!allowedReceiptTypes.has(file.type)) {
+          receiptInput.setCustomValidity("Choose a JPG, PNG, WebP, or PDF receipt.");
+          receiptPreviewName.textContent = "Unsupported file type. Choose a JPG, PNG, WebP, or PDF.";
+          receiptPreview.classList.remove("hidden");
+          return;
+        }
+        if (file.size > maxReceiptSize) {
+          receiptInput.setCustomValidity("The receipt file must be 5 MB or smaller.");
+          receiptPreviewName.textContent = "File is too large. Choose a receipt no larger than 5 MB.";
+          receiptPreview.classList.remove("hidden");
+          return;
+        }
+
+        receiptPreviewName.textContent = file.name;
+        receiptPreview.classList.remove("hidden");
+        if (file.type.startsWith("image/")) {
+          receiptPreviewUrl = URL.createObjectURL(file);
+          receiptPreviewImage.src = receiptPreviewUrl;
+          receiptPreviewImage.classList.remove("hidden");
+        }
+      }
+
+      orderForm.addEventListener("input", () => {
+        sendOrderAction.classList.add("hidden");
+        sendOrderLink.removeAttribute("href");
+        orderStatus.classList.add("hidden");
+      });
+      orderForm.addEventListener("change", () => {
+        sendOrderAction.classList.add("hidden");
+        sendOrderLink.removeAttribute("href");
+        orderStatus.classList.add("hidden");
+      });
       quantities.forEach((input) => input.addEventListener("input", updateTotal));
+      receiptInput.addEventListener("change", updateReceiptPreview);
       orderForm.addEventListener("submit", (event) => {
         event.preventDefault();
         const order = getOrder();
@@ -166,10 +270,31 @@
         const items = order.map((item) => `${item.quantity} × ${item.name}`).join(", ");
         const total = order.reduce((sum, item) => sum + item.quantity * item.price, 0);
         const customer = orderForm.elements.namedItem("customer-name").value.trim();
-        const payment = orderForm.elements.namedItem("payment-method").value;
-        orderStatus.textContent = `Order summary for ${customer}: ${items}. Total: ₱${total}. Payment choice: ${payment}. This is a preview; please contact the shop to confirm.`;
+        const payment = paymentMethod.value;
+        const receipt = receiptInput.files[0];
+        if (payment !== "Cash on pickup" && !receipt) {
+          orderStatus.textContent = "After paying with the verified GCash or Maya details, upload your receipt before preparing the order message.";
+          orderStatus.classList.remove("hidden");
+          return;
+        }
+        const message = [
+          "New order — Graham Bar and Musubi Bites",
+          `Name: ${customer}`,
+          `Items: ${items}`,
+          `Estimated total: ₱${total}`,
+          `Payment method: ${payment}`,
+          receipt ? `Receipt selected: ${receipt.name} (please attach it in this WhatsApp chat)` : "",
+          payment === "Cash on pickup"
+            ? "Please confirm pickup details."
+            : "I have paid. Please verify the attached receipt and confirm my order."
+        ].join("\n");
+        sendOrderLink.href = `https://wa.me/${ownerWhatsApp}?text=${encodeURIComponent(message)}`;
+        sendOrderAction.classList.remove("hidden");
+        orderStatus.textContent = `Order summary ready for ${customer}: ${items}. Estimated total: ₱${total}. Open WhatsApp below, attach your receipt if you paid digitally, then tap Send.`;
         orderStatus.classList.remove("hidden");
       });
+
+      paymentMethod.addEventListener("change", updatePaymentDetails);
     </script>
   </body>
 </html>
